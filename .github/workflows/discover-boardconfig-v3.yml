@@ -1,0 +1,47 @@
+name: Discover BoardConfig usage v3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Find button-reading code (PCF8574 / BTN_ macros usage outside shared.h)
+        run: |
+          echo "===== Files using BTN_ macros or PCF8574 (excluding shared.h) ====="
+          grep -rl "BTN_UP\|BTN_DOWN\|BTN_LEFT\|BTN_RIGHT\|BTN_SELECT\|BTN_BACK\|PCF8574" . \
+            --include="*.h" --include="*.cpp" --include="*.ino" | grep -v "shared.h"
+
+      - name: Show button-reading code context
+        run: |
+          echo "===== grep -n -C 10 around button/PCF8574 usage (excluding shared.h) ====="
+          for f in $(grep -rl "BTN_UP\|BTN_DOWN\|BTN_LEFT\|BTN_RIGHT\|BTN_SELECT\|BTN_BACK\|PCF8574" . \
+                      --include="*.h" --include="*.cpp" --include="*.ino" | grep -v "shared.h"); do
+            echo ""
+            echo "########## FILE: $f ##########"
+            grep -n -C 10 "BTN_UP\|BTN_DOWN\|BTN_LEFT\|BTN_RIGHT\|BTN_SELECT\|BTN_BACK\|PCF8574\|pcf" "$f" | head -200
+          done
+
+      - name: Find PN532 init code
+        run: |
+          echo "===== PN532 instantiation / init context ====="
+          for f in $(grep -rl "PN532_SCK\|PN532_SS\|Adafruit_PN532\|PN532_MOSI" . \
+                      --include="*.h" --include="*.cpp" --include="*.ino"); do
+            echo ""
+            echo "########## FILE: $f ##########"
+            grep -n -C 8 "PN532_SCK\|PN532_SS\|Adafruit_PN532\|PN532_MOSI\|PN532(" "$f" | head -100
+          done
+
+      - name: Find NRF24 module loop / instantiation
+        run: |
+          echo "===== NRF24 (RF24) instantiation context ====="
+          for f in $(grep -rl "CE_PIN_1\|CSN_PIN_1\|RF24(" . \
+                      --include="*.h" --include="*.cpp" --include="*.ino"); do
+            echo ""
+            echo "########## FILE: $f ##########"
+            grep -n -C 8 "CE_PIN_\|CSN_PIN_\|RF24(" "$f" | head -150
+          done
