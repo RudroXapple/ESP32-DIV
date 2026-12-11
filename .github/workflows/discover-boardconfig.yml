@@ -1,0 +1,40 @@
+name: Discover BoardConfig usage
+
+on:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: List repo top-level structure
+        run: |
+          echo "===== Repo root ====="
+          ls -la
+          echo
+          echo "===== Find BoardConfig.h ====="
+          find . -iname "BoardConfig.h"
+
+      - name: Find every file that references the board macros
+        run: |
+          echo "===== Files using BOARD_ESP32_DIV_V2 / BOARD_CYD / BOARD_ESP32_DIV_V1 ====="
+          grep -rl "BOARD_ESP32_DIV_V2\|BOARD_CYD\|BOARD_ESP32_DIV_V1" . \
+            --include="*.h" --include="*.cpp" --include="*.ino" || echo "No matches found"
+
+      - name: Print BoardConfig.h content
+        run: |
+          echo "===== BoardConfig.h content ====="
+          find . -iname "BoardConfig.h" -exec cat {} \;
+
+      - name: Print content of every matched file
+        run: |
+          echo "===== Full content of every file that references the board macros ====="
+          for f in $(grep -rl "BOARD_ESP32_DIV_V2\|BOARD_CYD\|BOARD_ESP32_DIV_V1" . \
+                      --include="*.h" --include="*.cpp" --include="*.ino"); do
+            echo "----- FILE: $f -----"
+            cat "$f"
+            echo
+          done
