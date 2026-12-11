@@ -1,0 +1,33 @@
+name: Discover BoardConfig usage v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: List matched files (filenames only)
+        run: |
+          echo "===== Files that reference the board macros ====="
+          grep -rl "BOARD_ESP32_DIV_V2\|BOARD_CYD\|BOARD_ESP32_DIV_V1" . \
+            --include="*.h" --include="*.cpp" --include="*.ino" || echo "No matches found"
+
+      - name: Show context around each macro occurrence (compact)
+        run: |
+          echo "===== grep -n -C 6 around every board-macro line, per file ====="
+          for f in $(grep -rl "BOARD_ESP32_DIV_V2\|BOARD_CYD\|BOARD_ESP32_DIV_V1" . \
+                      --include="*.h" --include="*.cpp" --include="*.ino"); do
+            echo ""
+            echo "########## FILE: $f ##########"
+            grep -n -C 6 "BOARD_ESP32_DIV_V2\|BOARD_CYD\|BOARD_ESP32_DIV_V1" "$f"
+          done
+
+      - name: List files that define pin / GPIO numbers (likely config files)
+        run: |
+          echo "===== Files mentioning common pin-related identifiers ====="
+          grep -rl "TFT_CS\|TFT_DC\|TFT_RST\|SD_CS\|PCF_\|pcf_\|BTN_\|GDO0\|CC1101\|NRF24\|PN532" . \
+            --include="*.h" --include="*.cpp" --include="*.ino" || echo "No matches found"
