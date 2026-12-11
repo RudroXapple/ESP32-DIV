@@ -1,0 +1,21 @@
+name: Discover BoardConfig usage v4
+
+on:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Full shared.h dump (line numbered)
+        run: |
+          echo "===== FULL shared.h ====="
+          cat -n ./ESP32-DIV/shared.h
+
+      - name: Full button-reading functions from utils.cpp
+        run: |
+          echo "===== isPhysicalButtonPressed / isButtonPressed / isButtonPressedEdge / isTouchNavButtonPressed full bodies ====="
+          grep -n -A 20 "^bool isPhysicalButtonPressed\|^bool isButtonPressed\|^bool isButtonPressedEdge\|^bool isTouchNavButtonPressed\|^bool isTouchNavButtonPressedEdge" ./ESP32-DIV/utils.cpp
