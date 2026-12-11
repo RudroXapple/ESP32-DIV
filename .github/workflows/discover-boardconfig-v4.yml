@@ -20,17 +20,19 @@ jobs:
           echo "===== Locating utils.cpp ====="
           find . -iname "utils.cpp"
 
-      - name: Full button-reading functions from utils.cpp
+      - name: Find which file defines the button functions (whole repo)
         run: |
-          echo "===== Function definitions: isPhysicalButtonPressed / isButtonPressed / isButtonPressedEdge / isTouchNavButtonPressed(Edge) ====="
-          UTILS_FILE=$(find . -iname "utils.cpp" | head -n1)
-          if [ -z "$UTILS_FILE" ]; then
-            echo "utils.cpp not found anywhere in repo"
-            exit 0
-          fi
-          echo "Using file: $UTILS_FILE"
+          echo "===== Files containing 'bool isPhysicalButtonPressed' ====="
+          grep -rln "bool isPhysicalButtonPressed" . --include="*.h" --include="*.cpp" --include="*.ino"
           echo ""
-          grep -n -A 15 "isPhysicalButtonPressed(int\|isButtonPressed(int\|isButtonPressedEdge(int\|isTouchNavButtonPressed(int\|isTouchNavButtonPressedEdge(int" "$UTILS_FILE" || echo "No matches for '(int' style definitions"
-          echo ""
-          echo "===== Broader fallback: any line mentioning these identifiers, with context ====="
-          grep -n -A 12 "isPhysicalButtonPressed\|isButtonPressedEdge\|isTouchNavButtonPressedEdge\|isTouchNavButtonPressed\|isButtonPressed" "$UTILS_FILE" | head -400
+          echo "===== List all .ino files ====="
+          find . -iname "*.ino"
+
+      - name: Full button-reading functions (whole repo search)
+        run: |
+          echo "===== Function definitions with context, searched across entire repo ====="
+          for f in $(grep -rl "isPhysicalButtonPressed\|isButtonPressedEdge\|isTouchNavButtonPressedEdge\|isTouchNavButtonPressed\|bool isButtonPressed" . --include="*.h" --include="*.cpp" --include="*.ino"); do
+            echo ""
+            echo "########## FILE: $f ##########"
+            grep -n -A 15 "bool isPhysicalButtonPressed\|bool isButtonPressedEdge\|bool isTouchNavButtonPressedEdge\|bool isTouchNavButtonPressed\|bool isButtonPressed" "$f"
+          done
