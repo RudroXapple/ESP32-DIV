@@ -15,7 +15,22 @@ jobs:
           echo "===== FULL shared.h ====="
           cat -n ./ESP32-DIV/shared.h
 
+      - name: Locate utils.cpp
+        run: |
+          echo "===== Locating utils.cpp ====="
+          find . -iname "utils.cpp"
+
       - name: Full button-reading functions from utils.cpp
         run: |
-          echo "===== isPhysicalButtonPressed / isButtonPressed / isButtonPressedEdge / isTouchNavButtonPressed full bodies ====="
-          grep -n -A 20 "^bool isPhysicalButtonPressed\|^bool isButtonPressed\|^bool isButtonPressedEdge\|^bool isTouchNavButtonPressed\|^bool isTouchNavButtonPressedEdge" ./ESP32-DIV/utils.cpp
+          echo "===== Function definitions: isPhysicalButtonPressed / isButtonPressed / isButtonPressedEdge / isTouchNavButtonPressed(Edge) ====="
+          UTILS_FILE=$(find . -iname "utils.cpp" | head -n1)
+          if [ -z "$UTILS_FILE" ]; then
+            echo "utils.cpp not found anywhere in repo"
+            exit 0
+          fi
+          echo "Using file: $UTILS_FILE"
+          echo ""
+          grep -n -A 15 "isPhysicalButtonPressed(int\|isButtonPressed(int\|isButtonPressedEdge(int\|isTouchNavButtonPressed(int\|isTouchNavButtonPressedEdge(int" "$UTILS_FILE" || echo "No matches for '(int' style definitions"
+          echo ""
+          echo "===== Broader fallback: any line mentioning these identifiers, with context ====="
+          grep -n -A 12 "isPhysicalButtonPressed\|isButtonPressedEdge\|isTouchNavButtonPressedEdge\|isTouchNavButtonPressed\|isButtonPressed" "$UTILS_FILE" | head -400
